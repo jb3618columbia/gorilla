@@ -108,6 +108,16 @@ def generate(
     temperature: float = typer.Option(
         0.001, help="The temperature parameter for the model."
     ),
+    tool_format: Optional[str] = typer.Option(
+        None,
+        "--tool-format",
+        help="Optional chat template tool_format for handlers that support it.",
+    ),
+    reasoning_effort: Optional[str] = typer.Option(
+        None,
+        "--reasoning-effort",
+        help="Optional chat template reasoning_effort for handlers that support it.",
+    ),
     include_input_log: bool = typer.Option(
         False,
         "--include-input-log",
@@ -172,6 +182,8 @@ def generate(
         model=model,
         test_category=test_category,
         temperature=temperature,
+        tool_format=tool_format,
+        reasoning_effort=reasoning_effort,
         include_input_log=include_input_log,
         exclude_state_log=exclude_state_log,
         num_gpus=num_gpus,
@@ -274,13 +286,31 @@ def evaluate(
         "--partial-eval",
         help="Run evaluation on a partial set of benchmark entries (eg. entries present in the model result files) without raising for missing IDs.",
     ),
+    tool_format: Optional[str] = typer.Option(
+        None,
+        "--tool-format",
+        help="Optional chat template tool_format for handlers that support it.",
+    ),
+    reasoning_effort: Optional[str] = typer.Option(
+        None,
+        "--reasoning-effort",
+        help="Optional chat template reasoning_effort for handlers that support it.",
+    ),
 ):
     """
     Evaluate results from run of one or more models on a test-category (same as eval_runner.py).
     """
 
     load_dotenv(dotenv_path=DOTENV_PATH, verbose=True, override=True)  # Load the .env file
-    evaluation_main(model, test_category, result_dir, score_dir, partial_eval)
+    evaluation_main(
+        model,
+        test_category,
+        result_dir,
+        score_dir,
+        partial_eval,
+        tool_format=tool_format,
+        reasoning_effort=reasoning_effort,
+    )
 
 
 @cli.command()

@@ -32,6 +32,7 @@ from bfcl_eval.model_handler.api_inference.qwen import (
 from bfcl_eval.model_handler.api_inference.nanbeige import NanbeigeAPIHandler
 from bfcl_eval.model_handler.api_inference.writer import WriterHandler
 from bfcl_eval.model_handler.local_inference.arch import ArchHandler
+from bfcl_eval.model_handler.local_inference.bbq_fc import BBQFCHandler
 from bfcl_eval.model_handler.local_inference.bielik import BielikHandler
 from bfcl_eval.model_handler.local_inference.bitagent import BitAgentHandler
 from bfcl_eval.model_handler.local_inference.deepseek_reasoning import (
@@ -68,7 +69,11 @@ from bfcl_eval.model_handler.local_inference.salesforce_qwen import (
     SalesforceQwenHandler,
 )
 from bfcl_eval.model_handler.local_inference.think_agent import ThinkAgentHandler
-from bfcl_eval.model_handler.local_inference.k2v2_fc import K2V2HandlerLow, K2V2HandlerMedium, K2V2HandlerHigh
+from bfcl_eval.model_handler.local_inference.k2v2_fc import (
+    K2V2HandlerHigh,
+    K2V2HandlerLow,
+    K2V2HandlerMedium,
+)
 # -----------------------------------------------------------------------------
 # A mapping of model identifiers to their respective model configurations.
 # Each key corresponds to the model id passed to the `--model` argument
@@ -113,6 +118,30 @@ class ModelConfig:
 
     # True if this model does not allow '.' in function names
     underscore_to_dot: bool = False
+
+
+BBQ_8B_MODEL_PATHS = {
+    "bbq-8b-mid1-final": "/mnt/weka/shrd/k2m/suqi.sun/bbq_image/bbq-8b-mid1-final",
+    "bbq-8b-mid2-final": "/mnt/weka/shrd/k2m/suqi.sun/bbq_image/bbq-8b-mid2-final",
+    "bbq-8b-mid2-extend-final": "/mnt/weka/shrd/k2m/suqi.sun/bbq_image/bbq-8b-mid2-extend-final",
+    "bbq-8b-mid3-final": "/mnt/weka/shrd/k2m/suqi.sun/bbq_image/bbq-8b-mid3-final",
+}
+
+
+def _build_bbq_8b_model_config(model_id: str) -> ModelConfig:
+    model_path = BBQ_8B_MODEL_PATHS[model_id]
+    return ModelConfig(
+        model_name=model_path,
+        display_name=f"{model_id} (FC)",
+        url=model_path,
+        org="K2M",
+        license="private",
+        model_handler=BBQFCHandler,
+        input_price=None,
+        output_price=None,
+        is_fc_model=True,
+        underscore_to_dot=False,
+    )
 
 
 # Inference through API calls
@@ -1285,6 +1314,10 @@ api_inference_model_map = {
 
 # Inference through local hosting
 local_inference_model_map = {
+    **{
+        model_id: _build_bbq_8b_model_config(model_id)
+        for model_id in BBQ_8B_MODEL_PATHS
+    },
     "deepseek-ai/DeepSeek-R1": ModelConfig(
         model_name="deepseek-ai/DeepSeek-R1",
         display_name="DeepSeek-R1 (Prompt) (Local)",
