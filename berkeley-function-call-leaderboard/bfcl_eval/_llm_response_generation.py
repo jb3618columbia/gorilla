@@ -34,6 +34,18 @@ def get_args():
 
     # Parameters for the model that you want to test.
     parser.add_argument("--temperature", type=float, default=0.001)
+    parser.add_argument(
+        "--tool-format",
+        type=str,
+        default=None,
+        help="Optional chat template tool_format passed to handlers that support it.",
+    )
+    parser.add_argument(
+        "--reasoning-effort",
+        type=str,
+        default=None,
+        help="Optional chat template reasoning_effort passed to handlers that support it.",
+    )
     parser.add_argument("--include-input-log", action="store_true", default=False)
     parser.add_argument("--exclude-state-log", action="store_true", default=False)
     parser.add_argument("--num-threads", required=False, type=int)
@@ -81,13 +93,14 @@ def get_args():
     return args
 
 
-def build_handler(model_name, temperature):
+def build_handler(model_name, temperature, **handler_kwargs):
     config = MODEL_CONFIG_MAPPING[model_name]
     handler = config.model_handler(
         model_name=config.model_name,
         temperature=temperature,
         registry_name=model_name,
         is_fc_model=config.is_fc_model,
+        **handler_kwargs,
     )
     return handler
 
@@ -221,7 +234,12 @@ def multi_threaded_inference(handler, test_case, include_input_log, exclude_stat
 
 
 def generate_results(args, model_name, test_cases_total):
-    handler = build_handler(model_name, args.temperature)
+    handler = build_handler(
+        model_name,
+        args.temperature,
+        tool_format=getattr(args, "tool_format", None),
+        reasoning_effort=getattr(args, "reasoning_effort", None),
+    )
 
     if isinstance(handler, OSSHandler):
         handler: OSSHandler

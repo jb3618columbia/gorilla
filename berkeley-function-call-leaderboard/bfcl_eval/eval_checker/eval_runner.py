@@ -22,13 +22,14 @@ from dotenv import load_dotenv
 from tqdm import tqdm
 
 
-def get_handler(model_name: str) -> BaseHandler:
+def get_handler(model_name: str, **handler_kwargs) -> BaseHandler:
     config = MODEL_CONFIG_MAPPING[model_name]
     handler: BaseHandler = config.model_handler(
         model_name=config.model_name,
         temperature=0,
         registry_name=model_name,
         is_fc_model=config.is_fc_model,
+        **{key: value for key, value in handler_kwargs.items() if value is not None},
     )
     return handler
 
@@ -757,7 +758,12 @@ def evaluate_task(
 
 
 def runner(
-    model_names, test_categories, result_dir, score_dir, allow_missing: bool = False
+    model_names,
+    test_categories,
+    result_dir,
+    score_dir,
+    allow_missing: bool = False,
+    **handler_kwargs,
 ):
 
     # A dictionary to store the evaluation scores.
@@ -789,7 +795,7 @@ def runner(
             if test_category not in test_categories:
                 continue
 
-            handler = get_handler(model_name_escaped)
+            handler = get_handler(model_name_escaped, **handler_kwargs)
 
             # We don't evaluate the following categories in the current iteration of the benchmark
             if (
@@ -821,7 +827,15 @@ def runner(
     generate_leaderboard_csv(leaderboard_table, score_dir)
 
 
-def main(model, test_categories, result_dir, score_dir, partial_eval: bool = False):
+def main(
+    model,
+    test_categories,
+    result_dir,
+    score_dir,
+    partial_eval: bool = False,
+    tool_format: str = None,
+    reasoning_effort: str = None,
+):
     if result_dir is None:
         result_dir = RESULT_PATH
     else:
@@ -855,6 +869,8 @@ def main(model, test_categories, result_dir, score_dir, partial_eval: bool = Fal
         result_dir,
         score_dir,
         allow_missing=partial_eval,
+        tool_format=tool_format,
+        reasoning_effort=reasoning_effort,
     )
 
     print(
@@ -901,6 +917,18 @@ if __name__ == "__main__":
         action="store_true",
         help="Run evaluation on a partial set of benchmark entries (eg. entries present in the model result files) without raising for missing IDs.",
     )
+    parser.add_argument(
+        "--tool-format",
+        default=None,
+        type=str,
+        help="Optional chat template tool_format for handlers that support it.",
+    )
+    parser.add_argument(
+        "--reasoning-effort",
+        default=None,
+        type=str,
+        help="Optional chat template reasoning_effort for handlers that support it.",
+    )
 
     args = parser.parse_args()
 
@@ -911,4 +939,6 @@ if __name__ == "__main__":
         args.result_dir,
         args.score_dir,
         partial_eval=args.partial_eval,
+        tool_format=args.tool_format,
+        reasoning_effort=args.reasoning_effort,
     )
