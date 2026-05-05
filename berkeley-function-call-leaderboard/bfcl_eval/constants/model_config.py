@@ -24,6 +24,9 @@ from bfcl_eval.model_handler.api_inference.openai_completion import (
     OpenAICompletionsHandler,
 )
 from bfcl_eval.model_handler.api_inference.openai_response import OpenAIResponsesHandler
+from bfcl_eval.model_handler.api_inference.bbq_vllm import (
+    BBQVLLMOpenAICompletionsHandler,
+)
 from bfcl_eval.model_handler.api_inference.qwen import (
     QwenAgentNoThinkHandler,
     QwenAgentThinkHandler,
@@ -144,8 +147,28 @@ def _build_bbq_8b_model_config(model_id: str) -> ModelConfig:
     )
 
 
+def _build_bbq_8b_vllm_api_model_config(model_id: str) -> ModelConfig:
+    model_path = BBQ_8B_MODEL_PATHS[model_id]
+    return ModelConfig(
+        model_name=model_path,
+        display_name=f"{model_id} (FC) (vLLM API)",
+        url=model_path,
+        org="K2M",
+        license="private",
+        model_handler=BBQVLLMOpenAICompletionsHandler,
+        input_price=None,
+        output_price=None,
+        is_fc_model=True,
+        underscore_to_dot=False,
+    )
+
+
 # Inference through API calls
 api_inference_model_map = {
+    **{
+        f"{model_id}-vllm-api": _build_bbq_8b_vllm_api_model_config(model_id)
+        for model_id in BBQ_8B_MODEL_PATHS
+    },
     "LLM360/K2-V2-Instruct-Low": ModelConfig(
         model_name="LLM360/K2-V2-Instruct",
         display_name="LLM360/K2-V2-Instruct (FC Low Reasoning Effort)",
