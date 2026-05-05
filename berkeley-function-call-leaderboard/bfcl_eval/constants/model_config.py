@@ -159,7 +159,7 @@ def _build_bbq_8b_vllm_api_model_config(model_id: str) -> ModelConfig:
         input_price=None,
         output_price=None,
         is_fc_model=True,
-        underscore_to_dot=False,
+        underscore_to_dot=True,
     )
 
 
