@@ -106,6 +106,7 @@ SUPPORTED_MODELS = [
     "Nanbeige3.5-Pro-Thinking-FC",
     "bbq-8b-mid1-final",
     "bbq-8b-mid2-final",
+    "bbq-8b-mid2-newmask-final",
     "bbq-8b-mid2-extend-final",
     "bbq-8b-mid3-final",
     "deepseek-ai/DeepSeek-R1",

@@ -126,6 +126,7 @@ class ModelConfig:
 BBQ_8B_MODEL_PATHS = {
     "bbq-8b-mid1-final": "/mnt/weka/shrd/k2m/suqi.sun/bbq_image/bbq-8b-mid1-final",
     "bbq-8b-mid2-final": "/mnt/weka/shrd/k2m/suqi.sun/bbq_image/bbq-8b-mid2-final",
+    "bbq-8b-mid2-newmask-final": "/mnt/weka/shrd/k2m/suqi.sun/bbq_image/bbq-8b-mid2-newmask-final",
     "bbq-8b-mid2-extend-final": "/mnt/weka/shrd/k2m/suqi.sun/bbq_image/bbq-8b-mid2-extend-final",
     "bbq-8b-mid3-final": "/mnt/weka/shrd/k2m/suqi.sun/bbq_image/bbq-8b-mid3-final",
 }

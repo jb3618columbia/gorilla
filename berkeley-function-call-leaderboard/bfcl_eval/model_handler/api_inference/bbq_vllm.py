@@ -131,6 +131,7 @@ class BBQVLLMOpenAICompletionsHandler(OpenAICompletionsHandler):
             response_data["model_responses_message_for_chat_history"] = {
                 "role": "assistant",
                 "content": message.content,
+                "reasoning_content": reasoning_content,
                 "tool_calls": [
                     {
                         "id": tool_call.id,
@@ -147,4 +148,5 @@ class BBQVLLMOpenAICompletionsHandler(OpenAICompletionsHandler):
             response_data["model_responses_message_for_chat_history"] = {
                 "role": "assistant",
                 "content": message.content,
+                "reasoning_content": reasoning_content,
             }
