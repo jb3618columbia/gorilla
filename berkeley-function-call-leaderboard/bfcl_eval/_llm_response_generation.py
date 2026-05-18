@@ -41,6 +41,18 @@ def get_args():
         help="Optional chat template tool_format passed to handlers that support it.",
     )
     parser.add_argument(
+        "--tool-presentation-format",
+        type=str,
+        default=None,
+        help="Optional chat template tool_presentation_format (json | xml | markdown) passed to handlers that support it.",
+    )
+    parser.add_argument(
+        "--tool-call-format",
+        type=str,
+        default=None,
+        help="Optional chat template tool_call_format (json | xml | xml_typed) passed to handlers that support it.",
+    )
+    parser.add_argument(
         "--reasoning-effort",
         type=str,
         default=None,
@@ -238,6 +250,8 @@ def generate_results(args, model_name, test_cases_total):
         model_name,
         args.temperature,
         tool_format=getattr(args, "tool_format", None),
+        tool_presentation_format=getattr(args, "tool_presentation_format", None),
+        tool_call_format=getattr(args, "tool_call_format", None),
         reasoning_effort=getattr(args, "reasoning_effort", None),
     )
 

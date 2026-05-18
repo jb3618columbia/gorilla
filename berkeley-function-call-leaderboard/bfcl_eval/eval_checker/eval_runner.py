@@ -834,6 +834,8 @@ def main(
     score_dir,
     partial_eval: bool = False,
     tool_format: str = None,
+    tool_presentation_format: str = None,
+    tool_call_format: str = None,
     reasoning_effort: str = None,
 ):
     if result_dir is None:
@@ -870,6 +872,8 @@ def main(
         score_dir,
         allow_missing=partial_eval,
         tool_format=tool_format,
+        tool_presentation_format=tool_presentation_format,
+        tool_call_format=tool_call_format,
         reasoning_effort=reasoning_effort,
     )
 
@@ -924,6 +928,18 @@ if __name__ == "__main__":
         help="Optional chat template tool_format for handlers that support it.",
     )
     parser.add_argument(
+        "--tool-presentation-format",
+        default=None,
+        type=str,
+        help="Optional chat template tool_presentation_format (json | xml | markdown) for handlers that support it.",
+    )
+    parser.add_argument(
+        "--tool-call-format",
+        default=None,
+        type=str,
+        help="Optional chat template tool_call_format (json | xml | xml_typed) for handlers that support it.",
+    )
+    parser.add_argument(
         "--reasoning-effort",
         default=None,
         type=str,
@@ -940,5 +956,7 @@ if __name__ == "__main__":
         args.score_dir,
         partial_eval=args.partial_eval,
         tool_format=args.tool_format,
+        tool_presentation_format=args.tool_presentation_format,
+        tool_call_format=args.tool_call_format,
         reasoning_effort=args.reasoning_effort,
     )

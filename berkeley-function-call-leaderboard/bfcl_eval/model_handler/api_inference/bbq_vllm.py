@@ -20,6 +20,8 @@ class BBQVLLMOpenAICompletionsHandler(OpenAICompletionsHandler):
         "gptoss",
         "python",
     }
+    SUPPORTED_TOOL_PRESENTATION_FORMATS = {"json", "xml", "markdown"}
+    SUPPORTED_TOOL_CALL_FORMATS = {"json", "xml", "xml_typed"}
     SUPPORTED_REASONING_EFFORTS = {"high", "medium", "low"}
     SUPPORTED_TOOL_CHOICES = {"auto", "required"}
 
@@ -47,6 +49,31 @@ class BBQVLLMOpenAICompletionsHandler(OpenAICompletionsHandler):
         self.tool_format = self.TOOL_FORMAT_ALIASES.get(
             requested_tool_format, requested_tool_format
         )
+
+        self.tool_presentation_format = (
+            kwargs.get("tool_presentation_format")
+            or os.getenv("BFCL_TOOL_PRESENTATION_FORMAT")
+        )
+        if self.tool_presentation_format:
+            self.tool_presentation_format = self.tool_presentation_format.strip().lower()
+            if self.tool_presentation_format not in self.SUPPORTED_TOOL_PRESENTATION_FORMATS:
+                raise ValueError(
+                    f"Unsupported BBQ tool_presentation_format '{self.tool_presentation_format}'. "
+                    f"Supported values: {sorted(self.SUPPORTED_TOOL_PRESENTATION_FORMATS)}"
+                )
+
+        self.tool_call_format = (
+            kwargs.get("tool_call_format")
+            or os.getenv("BFCL_TOOL_CALL_FORMAT")
+        )
+        if self.tool_call_format:
+            self.tool_call_format = self.tool_call_format.strip().lower()
+            if self.tool_call_format not in self.SUPPORTED_TOOL_CALL_FORMATS:
+                raise ValueError(
+                    f"Unsupported BBQ tool_call_format '{self.tool_call_format}'. "
+                    f"Supported values: {sorted(self.SUPPORTED_TOOL_CALL_FORMATS)}"
+                )
+
         self.reasoning_effort = (
             kwargs.get("reasoning_effort")
             or os.getenv("BFCL_REASONING_EFFORT")
@@ -79,12 +106,14 @@ class BBQVLLMOpenAICompletionsHandler(OpenAICompletionsHandler):
     def _query_FC(self, inference_data: dict):
         message: list[dict] = inference_data["message"]
         tools = inference_data["tools"]
-        extra_body = {
-            "chat_template_kwargs": {
-                "tool_format": self.tool_format,
-                "reasoning_effort": self.reasoning_effort,
-            }
-        }
+        chat_template_kwargs = {"reasoning_effort": self.reasoning_effort}
+        # distinguish between the latest chat template (which passes tool_presentation_format and tool_call_format separately) and older ones (which only pass tool_format)
+        if self.tool_presentation_format or self.tool_call_format:
+            chat_template_kwargs["tool_presentation_format"] = self.tool_presentation_format
+            chat_template_kwargs["tool_call_format"] = self.tool_call_format
+        else:
+            chat_template_kwargs["tool_format"] = self.tool_format
+        extra_body = {"chat_template_kwargs": chat_template_kwargs}
         inference_data["inference_input_log"] = {
             "message": repr(message),
             "tools": tools,
@@ -121,9 +150,7 @@ class BBQVLLMOpenAICompletionsHandler(OpenAICompletionsHandler):
         reasoning_content = getattr(message, "reasoning_content", None) or getattr(
             message, "reasoning", None
         )
-        if not reasoning_content:
-            return
-
+        reasoning_content = reasoning_content or " "
         response_data["reasoning_content"] = reasoning_content
 
         tool_calls = getattr(message, "tool_calls", None)

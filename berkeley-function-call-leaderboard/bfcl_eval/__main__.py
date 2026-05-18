@@ -113,6 +113,16 @@ def generate(
         "--tool-format",
         help="Optional chat template tool_format for handlers that support it.",
     ),
+    tool_presentation_format: Optional[str] = typer.Option(
+        None,
+        "--tool-presentation-format",
+        help="Optional chat template tool_presentation_format (json | xml | markdown) for handlers that support it.",
+    ),
+    tool_call_format: Optional[str] = typer.Option(
+        None,
+        "--tool-call-format",
+        help="Optional chat template tool_call_format (json | xml | xml_typed) for handlers that support it.",
+    ),
     reasoning_effort: Optional[str] = typer.Option(
         None,
         "--reasoning-effort",
@@ -183,6 +193,8 @@ def generate(
         test_category=test_category,
         temperature=temperature,
         tool_format=tool_format,
+        tool_presentation_format=tool_presentation_format,
+        tool_call_format=tool_call_format,
         reasoning_effort=reasoning_effort,
         include_input_log=include_input_log,
         exclude_state_log=exclude_state_log,
@@ -291,6 +303,16 @@ def evaluate(
         "--tool-format",
         help="Optional chat template tool_format for handlers that support it.",
     ),
+    tool_presentation_format: Optional[str] = typer.Option(
+        None,
+        "--tool-presentation-format",
+        help="Optional chat template tool_presentation_format (json | xml | markdown) for handlers that support it.",
+    ),
+    tool_call_format: Optional[str] = typer.Option(
+        None,
+        "--tool-call-format",
+        help="Optional chat template tool_call_format (json | xml | xml_typed) for handlers that support it.",
+    ),
     reasoning_effort: Optional[str] = typer.Option(
         None,
         "--reasoning-effort",
@@ -309,6 +331,8 @@ def evaluate(
         score_dir,
         partial_eval,
         tool_format=tool_format,
+        tool_presentation_format=tool_presentation_format,
+        tool_call_format=tool_call_format,
         reasoning_effort=reasoning_effort,
     )
 

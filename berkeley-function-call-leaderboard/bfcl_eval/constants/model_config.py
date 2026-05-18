@@ -129,6 +129,10 @@ BBQ_8B_MODEL_PATHS = {
     "bbq-8b-mid2-newmask-final": "/mnt/weka/shrd/k2m/suqi.sun/bbq_image/bbq-8b-mid2-newmask-final",
     "bbq-8b-mid2-extend-final": "/mnt/weka/shrd/k2m/suqi.sun/bbq_image/bbq-8b-mid2-extend-final",
     "bbq-8b-mid3-final": "/mnt/weka/shrd/k2m/suqi.sun/bbq_image/bbq-8b-mid3-final",
+    "bbq-8b-mid1-v2": "/mnt/weka/shrd/k2m/suqi.sun/bbq_image/bbq-8b-mid1_v2-final",
+    "moe-375b-mid3-final": "/mnt/weka/shrd/k2m/suqi.sun/bbq_image/moe-375b-mid3-final",
+    "moe-375b-sft": "/mnt/weka/home/mrunner/workspace/checkpoints/huggingface/k2moe375B_sft_150B_256nodes_seed42_bsz32M_seq128k_jais250k_ep8_dot_te_bestfit_2/checkpoints/checkpoint_0004500",
+    "moe-375b-sft-haonan": "/mnt/weka/home/mrunner/workspace/checkpoints/huggingface/k2moe375B_sft_haonan_64nodes/checkpoints/checkpoint_0000018",
 }
 
 
