@@ -103,6 +103,17 @@ class BBQVLLMOpenAICompletionsHandler(OpenAICompletionsHandler):
             )
 
     @override
+    def add_first_turn_message_FC(
+        self, inference_data: dict, first_turn_message: list[dict]
+    ) -> dict:
+        # Pre-existing assistant messages in test data lack reasoning_content.
+        # Inject a placeholder so the strict jinja template doesn't raise.
+        for msg in first_turn_message:
+            if msg.get("role") == "assistant" and "reasoning_content" not in msg:
+                msg["reasoning_content"] = ""
+        return super().add_first_turn_message_FC(inference_data, first_turn_message)
+
+    @override
     def _query_FC(self, inference_data: dict):
         message: list[dict] = inference_data["message"]
         tools = inference_data["tools"]
@@ -150,7 +161,7 @@ class BBQVLLMOpenAICompletionsHandler(OpenAICompletionsHandler):
         reasoning_content = getattr(message, "reasoning_content", None) or getattr(
             message, "reasoning", None
         )
-        reasoning_content = reasoning_content or " "
+        reasoning_content = reasoning_content or ""
         response_data["reasoning_content"] = reasoning_content
 
         tool_calls = getattr(message, "tool_calls", None)
